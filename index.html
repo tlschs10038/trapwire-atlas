@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trapwire Atlas — utility scouting for VALORANT coaches</title>
+<meta name="description" content="Trapwire Atlas turns GRID match data into placement heatmaps, operator profiles and one-page anti-strats for VALORANT coaches." />
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="brand">
+    <img class="brand-mark" src="assets/logo.svg" alt="" width="30" height="30" />
+    <div class="brand-text">
+      <strong>TRAPWIRE<span>ATLAS</span></strong>
+      <small>Utility &amp; operator scouting</small>
+    </div>
+  </div>
+
+  <div class="topbar-mid" id="setupBar">
+    <button class="pick" id="pickTeam" type="button" aria-haspopup="listbox" aria-expanded="false">
+      <small>Opponent</small><span id="pickTeamLabel">—</span>
+    </button>
+    <button class="pick" id="pickMap" type="button" aria-haspopup="listbox" aria-expanded="false">
+      <small>Map</small><span id="pickMapLabel">—</span>
+    </button>
+    <button class="cta" id="runReport" type="button">Build report</button>
+  </div>
+
+  <div class="topbar-right">
+    <span class="chip ghost" id="datasetChip" title="Dataset scope">loading…</span>
+    <nav class="tabs" id="tabs" aria-label="Views">
+      <a href="#report" data-view="report" class="on">Report</a>
+      <a href="#atlas" data-view="atlas">Atlas</a>
+      <a href="#operator" data-view="operator">Operator</a>
+      <a href="#antistrat" data-view="antistrat">Anti-strat</a>
+      <a href="#method" data-view="method">Method</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ─────────────────────────────── report ─────────────────────────────── -->
+  <section class="view" id="view-report">
+    <div class="hero">
+      <div class="hero-head">
+        <p class="eyebrow">Match prep · three clicks</p>
+        <h1 id="reportTitle">Pick an opponent and a map</h1>
+        <p class="lede" id="reportLede">
+          Trapwire Atlas reads every recorded round of the opponent's season, finds where they
+          place placeable utility and where their Operator lives, and writes the prep sheet a
+          coach can read on the walk to the server.
+        </p>
+      </div>
+      <ol class="steps" id="steps">
+        <li data-step="1"><span>1</span><div><b>Opponent</b><em id="stepTeam">not set</em></div></li>
+        <li data-step="2"><span>2</span><div><b>Map</b><em id="stepMap">not set</em></div></li>
+        <li data-step="3"><span>3</span><div><b>Read</b><em>3 findings, 1 page</em></div></li>
+      </ol>
+    </div>
+
+    <div class="report-grid" id="reportGrid" hidden>
+      <div class="left-col">
+      <article class="card findings">
+        <header class="card-head">
+          <h2>What decides this map</h2>
+          <span class="chip" id="findingScope">—</span>
+        </header>
+        <ol class="finding-list" id="findingList"></ol>
+      </article>
+
+      <article class="card callout-panel">
+        <header class="card-head"><h2>Most-used ground</h2></header>
+        <table class="tbl" id="calloutTable"><thead><tr><th>Location</th><th>Utility</th><th class="num">Rounds</th></tr></thead><tbody></tbody></table>
+      </article>
+      </div>
+
+      <div class="right-col">
+      <aside class="card side-panel">
+        <header class="card-head"><h2>Operator watch</h2></header>
+        <div id="reportOperator" class="op-mini"></div>
+      </aside>
+
+      <article class="card thumb-panel">
+        <header class="card-head">
+          <h2>Their defensive shell</h2>
+          <span class="chip ghost" id="shellScope">defense</span>
+        </header>
+        <div class="mapthumb"><canvas id="reportMap" width="1024" height="1024"></canvas></div>
+        <div class="legend">
+          <span><i class="dot trap"></i>Traps</span><span><i class="dot wall"></i>Walls</span>
+          <span><i class="dot recon"></i>Recon</span><span><i class="dot smoke"></i>Smoke</span>
+        </div>
+      </article>
+
+      </div>
+    </div>
+
+    <div class="empty" id="reportEmpty">
+      <div class="empty-art" aria-hidden="true">
+        <canvas id="emptyCanvas" width="520" height="300"></canvas>
+      </div>
+      <p>Every heatmap below is computed in the browser from the loaded matches — no server, no API key.</p>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────── atlas ──────────────────────────────── -->
+  <section class="view" id="view-atlas" hidden>
+    <div class="atlas-layout">
+      <div class="atlas-main card">
+        <header class="card-head">
+          <h2 id="atlasTitle">Utility atlas</h2>
+          <div class="head-tools">
+            <button class="seg" id="atlasMode" data-mode="heat">Heatmap</button>
+            <button class="seg ghost" id="atlasModeDots" data-mode="dots">Points</button>
+          </div>
+        </header>
+        <div class="map-stage" id="atlasStage">
+          <canvas id="atlasCanvas" width="1024" height="1024"></canvas>
+          <div class="map-overlay" id="atlasTooltip" hidden></div>
+          <div class="map-scale" id="atlasScale"></div>
+        </div>
+        <div class="stage-foot">
+          <div class="legend" id="atlasLegend"></div>
+          <div class="stage-meta" id="atlasMeta">—</div>
+        </div>
+      </div>
+
+      <aside class="atlas-side">
+        <div class="card filters">
+          <header class="card-head"><h2>Filters</h2><button class="link" id="resetFilters" type="button">Reset</button></header>
+          <div class="fgroup">
+            <label>Side</label>
+            <div class="pills" id="sidePills">
+              <button data-side="defender" class="on">Defense</button>
+              <button data-side="attacker">Attack</button>
+              <button data-side="both">Both</button>
+            </div>
+          </div>
+          <div class="fgroup">
+            <label>Utility class</label>
+            <div class="pills" id="rolePills"></div>
+          </div>
+          <div class="fgroup">
+            <label>Agent</label>
+            <div class="agent-row" id="agentRow"></div>
+          </div>
+          <div class="fgroup">
+            <label>Round phase</label>
+            <div class="pills" id="phasePills">
+              <button data-phase="all" class="on">All</button>
+              <button data-phase="early">0–20s</button>
+              <button data-phase="mid">20–40s</button>
+              <button data-phase="late">40s+</button>
+            </div>
+          </div>
+          <div class="fgroup">
+            <label>Site</label>
+            <div class="pills" id="sitePills"></div>
+          </div>
+        </div>
+
+        <div class="card evidence">
+          <header class="card-head"><h2>Hot spots</h2><span class="chip" id="evidenceChip">—</span></header>
+          <ol class="spot-list" id="spotList"></ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ────────────────────────────── operator ────────────────────────────── -->
+  <section class="view" id="view-operator" hidden>
+    <div class="op-layout">
+      <div class="card op-board">
+        <header class="card-head">
+          <h2 id="opTitle">Operator profiler</h2>
+          <div class="head-tools">
+            <button class="seg" id="opLayerKills">Kill spots</button>
+            <button class="seg ghost" id="opLayerHolds">Hold spots</button>
+          </div>
+        </header>
+        <div class="map-stage" id="opStage"><canvas id="opCanvas" width="1024" height="1024"></canvas></div>
+        <div class="stage-foot"><div class="legend" id="opLegend"></div><div class="stage-meta" id="opMeta">—</div></div>
+      </div>
+      <aside class="op-side">
+        <div class="card">
+          <header class="card-head"><h2>Who holds the big gun</h2></header>
+          <div id="opPlayers" class="op-players"></div>
+        </div>
+        <div class="card">
+          <header class="card-head"><h2>When it lands</h2></header>
+          <div id="opTiming" class="timing"></div>
+          <p class="fineprint" id="opTimingNote"></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ───────────────────────────── anti-strat ───────────────────────────── -->
+  <section class="view" id="view-antistrat" hidden>
+    <div class="anti-head">
+      <h1>Counter-plan</h1>
+      <p class="lede">Built from the same placement data, one card per pattern worth answering. Every card carries the size of the sample it came from.</p>
+    </div>
+    <div class="anti-grid" id="antiGrid"></div>
+  </section>
+
+  <!-- ─────────────────────────────── method ─────────────────────────────── -->
+  <section class="view" id="view-method" hidden>
+    <article class="prose card">
+      <h1>Method &amp; data</h1>
+      <p class="lede">Trapwire Atlas is a static site. Everything it shows is computed from one aggregate file in your browser.</p>
+      <h2>Where the data comes from</h2>
+      <div id="methodData" class="kv"></div>
+      <h2>How a cast becomes a placement</h2>
+      <p>GRID records that an ability was used, who used it, and the caster's position and aim at that instant
+        (the official ability supplement adds 3-D position, aim vector and velocity). GRID does not record where thrown
+        utility landed, so each ability carries a small, published placement model:</p>
+      <table class="tbl" id="modelTable"><thead><tr><th>Class</th><th>Model</th><th>Abilities</th></tr></thead><tbody></tbody></table>
+      <h2>What the numbers mean</h2>
+      <ul>
+        <li><b>Rounds</b> counts distinct rounds in which at least one matching placement happened — the evidence behind a claim.</li>
+        <li><b>Share</b> divides those rounds by the rounds the team played that map and side.</li>
+        <li><b>Location</b> is the nearest in-game callout to the estimated landing point, so a coach reads "B Main", not "x=4211".</li>
+      </ul>
+      <h2>Limits</h2>
+      <ul>
+        <li>Landing points are estimates, not observations. Error grows with throw range; placed utility (tripwires, bots) is the most reliable.</li>
+        <li>Operator hold spots come from round-start inventories; a player who picks one up mid-round is not counted as a buyer.</li>
+        <li>Callouts are assigned by nearest name on the minimap plate, so long site names can read short ("Main" instead of "A Main"). Use the side and site filters together.</li>
+      </ul>
+      <h2>Licence</h2>
+      <p>This build ships aggregated statistics only — no raw GRID event data, no decompressed feeds. Match data is provided by GRID;
+        VALORANT and League of Legends are trademarks of Riot Games, Inc. This project is not endorsed by Riot Games.
+        Map plates are Riot Games artwork used to place the analysis, under Riot's non-commercial fan-project policy.</p>
+    </article>
+  </section>
+</main>
+
+<div class="picker" id="picker" hidden>
+  <div class="picker-sheet" role="listbox" id="pickerList"></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# GRID hackathon data: licensed, must never be committed (raw, decompressed or extracted)
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.parquet
+*.sqlite
+*.duckdb
+
+# intermediate build artefacts
+data/_calib_points.json
+assets/maps/_dbg*.png
+shots/
+
+# python
+__pycache__/
+*.pyc
