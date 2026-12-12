@@ -2,6 +2,14 @@
 
 Category: **Category 1 (VAL/GC) — VALORANT Tactical Scouting, Utility Placement & Operator Profiler**
 
+## Submission links (paste these into the form)
+
+| Field | Value |
+|---|---|
+| Code repository | https://github.com/tlschs10038/trapwire-atlas (public, MIT in the About panel) |
+| Working demo (website) | https://tlschs10038.github.io/trapwire-atlas/ |
+| Category | Category 1 (VAL/GC) |
+
 ---
 
 ## Elevator pitch (one field, ~200 characters)
