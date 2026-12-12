@@ -79,7 +79,7 @@ Every number carries its denominator: "17 of 49 defensive rounds (35%)" rather t
 ## Run it
 
 ```bash
-cd web && python3 -m http.server 8080     # then open http://localhost:8080
+python3 -m http.server 8080     # then open http://localhost:8080
 ```
 
 Deploy: the repository root *is* the site — GitHub Pages serves it as-is (Netlify and
