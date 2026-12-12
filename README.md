@@ -124,7 +124,7 @@ plate, on a round time outside a round, or on a picker that does not change the 
   and never commits or redistributes the raw feed, a decompressed copy, or an extract of it.
 - Map plates and agent portraits: Riot Games artwork, used to place the analysis under Riot's
   non-commercial fan-project policy. This project is not endorsed by Riot Games.
-- Code: MIT (see `LICENSE`).
+- Code: MIT (see `LICENSE`); third-party notices in `NOTICE.md`.
 
 ## What is deliberately not in the prototype
 

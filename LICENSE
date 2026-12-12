@@ -19,17 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Third-party notices
-
-Match data: GRID esports event feeds for VALORANT, provided to participants of the
-Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026 under the starter repository's
-licence. (c) GRID eSports GmbH and Riot Games, Inc. Not redistributed here: this
-repository ships aggregated statistics only.
-
-Riot Games assets: the minimap plates in web/assets/maps and the agent portraits in
-web/assets/agents are Riot Games artwork, used to place the analysis in a free,
-non-commercial hackathon project. VALORANT is a trademark of Riot Games, Inc.
-This project is not endorsed by Riot Games.
