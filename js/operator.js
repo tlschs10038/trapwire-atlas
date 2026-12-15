@@ -73,10 +73,10 @@ function paintPlayers(state) {
     el.innerHTML = `
       ${r.icon ? `<img src="${r.icon}" alt="" />` : ""}
       <div class="who"><b>${r.name}</b>
-        <small>${r.agent ? cap(r.agent) : "—"} · ${r.rounds} rounds held</small>
+        <small>${r.agent ? cap(r.agent) : "—"} · ${r.rounds === 1 ? "1 round" : `${r.rounds} rounds`} held</small>
         <div class="bar"><i style="width:${Math.min(100, Math.round((r.rounds / Math.max(1, totalDef)) * 100))}%"></i></div>
       </div>
-      <div class="num">${r.kills}<small style="display:block;font-size:10px;color:var(--ink-3)">kills</small></div>`;
+      <div class="num">${r.kills}<small style="display:block;font-size:10px;color:var(--ink-3)">${r.kills === 1 ? "kill" : "kills"}</small></div>`;
     el.onclick = () => { local.player = r.id; paintPlayers(state); paint(state); };
     box.append(el);
   }
@@ -129,7 +129,9 @@ async function paint(state) {
 
   const totalDef = roundsPlayed(state.team, state.map, "defender");
   document.getElementById("opMeta").textContent = player
-    ? `${player.name} · ${rows.length} ${local.layer === "kills" ? "operator kills" : "round-start holds"} · ${pct(player.rounds, Math.max(1, totalDef))}% of ${totalDef} defensive rounds held it`
+    ? `${player.name} · ${rows.length} ${local.layer === "kills"
+      ? (rows.length === 1 ? "operator kill" : "operator kills")
+      : (rows.length === 1 ? "round-start hold" : "round-start holds")} · ${pct(player.rounds, Math.max(1, totalDef))}% of ${totalDef} defensive rounds held it`
     : "—";
   document.getElementById("opLegend").innerHTML = local.layer === "kills"
     ? `<span><i class="dot trap"></i>operator kill · one ring per kill</span><span>dotted circle = bomb site</span>`
@@ -148,7 +150,7 @@ function paintTiming(state, player) {
   const note = document.getElementById("opTimingNote");
   if (player && player.secs.length) {
     const med = median(player.secs);
-    note.textContent = `Median operator kill at ${med}s into the round (${player.secs.length} kills). ` +
+    note.textContent = `Median operator kill at ${med}s into the round (${player.secs.length === 1 ? "1 kill" : `${player.secs.length} kills`}). ` +
       `Most contact lands in the ${bucketOf(med)} window — that is when the entry has to be ready to trade.`;
   } else {
     note.textContent = "No operator kills recorded for this player on this map yet.";

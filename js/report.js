@@ -103,14 +103,19 @@ export function buildFindings(team, map) {
 
   // 3 — the timing that gives them away, or the operator
   const op = operatorProfile(team, map, "defender");
-  if (op && op.top) {
+  // One buy in forty rounds is noise, not a read: claim the operator profile only
+  // when the sample can carry the sentence.
+  const opSample = !!(op && op.top && (op.top.rounds >= 3 || op.top.kills >= 3));
+  if (opSample) {
+    const roundWord = `${op.top.rounds} ${op.top.rounds === 1 ? "round" : "rounds"}`;
+    const killWord = `${op.top.kills} operator ${op.top.kills === 1 ? "kill" : "kills"}`;
     out.push({
-      title: `<b>${op.top.player}</b> is the Operator on defense — ${op.top.rounds} rounds, ${op.top.kills} operator kills`,
+      title: `<b>${op.top.player}</b> is the Operator on defense — ${roundWord}, ${killWord}`,
       body: `Most operator contact comes around <b>${op.top.bucket}</b> into the round near ${op.top.callout}. ` +
         `Trade it with a flash entry or force the buy off with a pistol bonus.`,
       evidence: [
         { label: `${pct(op.top.rounds, defRounds)}% of defensive rounds` },
-        { label: `${op.top.kills} operator kills`, strong: op.top.kills >= 5 },
+        { label: killWord, strong: op.top.kills >= 5 },
         { label: op.top.agent ? cap(op.top.agent) : "operator" },
       ],
       goto: { view: "operator", side: "defender" },
