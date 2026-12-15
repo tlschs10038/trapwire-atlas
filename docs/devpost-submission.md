@@ -9,6 +9,8 @@ Category: **Category 1 (VAL/GC) — VALORANT Tactical Scouting, Utility Placemen
 | Code repository | https://github.com/tlschs10038/trapwire-atlas (public, MIT in the About panel) |
 | Working demo (website) | https://tlschs10038.github.io/trapwire-atlas/ |
 | Category | Category 1 (VAL/GC) |
+| Demo video (YouTube, public) | _(정환: upload `trapwire-atlas-demo.mp4` — 2:03, 1920×1080 — and paste the link here)_ |
+| Methodology write-up | https://github.com/tlschs10038/trapwire-atlas/blob/main/docs/methodology.md |
 
 ---
 
@@ -66,12 +68,12 @@ seven converging on the same orientation.
 JSON, a canvas heatmap renderer with a thermal ramp, grid-bucket clustering, and a copy engine
 that turns counts into coach sentences. Runs from `file://`… well, from any static host.
 
-**JetBrains tooling.** <!-- TODO(정환): 이 문단은 실제로 JetBrains 도구를 쓴 뒤에만 확정한다.
-지금은 "써야 하는 자리"를 표시해 둔 것이고, 사실이 아닌 사용 이력을 제출하면 안 된다. -->
-The project ships as a JetBrains project (`.idea/` with run configurations for the ingest and
-the test suite). The ingest pipeline, the calibration and the copy engine were written in
-PyCharm / WebStorm, with Junie as the coding agent for the ingest iteration. *(Fill in exactly
-which tool did what once 정환 has run it; the rules require a truthful tooling explanation.)*
+**JetBrains tooling.** <!-- 정환: PyCharm/WebStorm 실행 뒤 이 문단을 사실대로 확정한다. -->
+The project is laid out as a JetBrains project: `.idea/` is committed with run configurations for
+the ingest, the calibration and the test suite, so PyCharm opens it as a working project rather
+than a folder. A Qodana workflow (`qodana-js` + `qodana-python-community`) is prepared so every
+push gets JetBrains static analysis. *(The IDE pass with the hackathon licence codes is the last
+step — fill in exactly which tool did what on which files once it is done.)*
 
 ## Challenges
 
@@ -114,35 +116,50 @@ which tool did what once 정환 has run it; the rules require a truthful tooling
 ## Built with
 
 `Python` · `zstandard` · `numpy` · `scipy` · `Pillow` · `JavaScript (ES modules)` · `Canvas 2D` ·
-`HTML/CSS` · `GRID esports data` · `JetBrains IDEs` · `Junie`
+`HTML/CSS` · `GRID esports data` · `JetBrains project (.idea/)` · `Qodana`
+
+*(Do not list `JetBrains IDEs` or `Junie` in this field until the IDE session is actually done — the
+rules ask for tooling that was really used.)*
 
 ---
 
-## Tooling explanation (required field)
+## Tooling explanation (required field) — status on 2026-12-16
 
-> **DO NOT SUBMIT UNTIL THIS TABLE IS TRUE.** The hackathon requires the project to be built
-> with at least one JetBrains tool and to explain what it did. Suggested shape once 정환 has
-> actually used them (fill in what he really did):
+> **DO NOT SUBMIT UNTIL THE TABLE BELOW IS FILLED IN FROM A REAL SESSION.** The rules ask which
+> JetBrains tool did what, and judges can open the repository. Status of each claim right now:
+
+| Claim | Status |
+|---|---|
+| The repository is a JetBrains project | **True.** `.idea/` is committed with run configurations for the ingest, the calibration and `tests/check.py`. |
+| A JetBrains IDE was used to build it | **Not yet true in this repository's history.** The free All Products Pack + AI Ultimate codes (2 months) arrived on 2026-12-15; opening the project in PyCharm/WebStorm and doing a real pass with it is still outstanding. |
+| Qodana (JetBrains static analysis) runs in CI | **Prepared, not running.** `.github/workflows/qodana.yml` (qodana-js + qodana-python-community, no `QODANA_TOKEN`, SARIF uploaded as a build artifact and to code scanning) is written and tested for syntax, but the GitHub App used to push this repository has no `workflows` permission, so the file could not be committed from the agent side. Until it is added, no Qodana run exists and none may be claimed. |
+
+Once the workflow is in place and has run at least once, the table looks like this:
 
 | JetBrains tool | What it did here |
 |---|---|
-| **Junie** (AI coding agent) | *e.g. iterated on `ingest/build_dataset.py` and the ability model; generated the anti-strat card templates that were hand-tuned.* |
-| **PyCharm** | *e.g. ran the ingest, calibration and test suite; run configurations in `.idea/`.* |
-| **WebStorm** | *e.g. edited and debugged the ES modules in `js/`; project files committed.* |
+| **PyCharm** | Ran the ingest pipeline, the calibration and `tests/check.py` from the committed run configurations; inspected `ingest/build_dataset.py`. |
+| **WebStorm** | Worked on the ES modules in `js/` (report / atlas / operator copy engines) with the committed project files. |
+| **Junie** (AI coding agent) | One visible iteration on the copy engine or the ability placement model. |
+| **Qodana** | `qodana-js` and `qodana-python-community` on every push; findings and the quality gate in the Actions run. |
 
-The minimum honest claim is: the project is opened as a JetBrains project (`.idea/` committed)
-and at least one tool was used to make the build — record what was actually done.
+The minimum honest claim today is only the first row: the project is laid out as a JetBrains
+project. Do not describe a build history that did not happen.
 
 ---
 
-## Video script (3 minutes)
+## Demo video — as produced (2:03, 1920×1080, English narration + burned-in captions)
 
-| Time | Frame | Voice |
+Captured by driving the live GitHub Pages build in a real browser (Chromium, 1920×1080) and
+assembling the footage with ffmpeg. The numbers spoken on the soundtrack are the numbers the app
+computes from the dataset on screen — nothing is mocked up.
+
+| Time | What is on screen | Voice-over |
 |---|---|---|
-| 0:00–0:18 | App opening on the Report view, canvas heat painting in | "Coaches spend hours scrubbing VOD to find where a team hides its util. We do it in three clicks, from the official GRID feed." |
-| 0:18–0:50 | Pick MIBR, pick Split, report appears | "Opponent, map, read. Here is the pocket — seventeen of forty-nine defensive rounds put recon utility in one spot, median 44 seconds in, mostly on Skye." |
-| 0:50–1:20 | Scroll findings 2 and 3, operator card | "Their shell leans to A — 89% of what they place on sites. And aspas holds the Operator on 45% of defensive rounds, with kills landing after 60 seconds." |
-| 1:20–1:55 | Atlas: filters, sides, agents, phases, hover a spot | "Every claim is a filter away. Side, class, agent, round phase, site. Hot spots rank by rounds, not raw count." |
-| 1:55–2:20 | Operator view: kill rings, hold spots, timing bars | "The operator profiler: who buys, from where at round start, and the timing of the duel." |
-| 2:20–2:45 | Anti-strat cards | "And the answer, in three steps, with named ground — because a scouting tool that stops at the statistic makes the coach do the last mile." |
-| 2:45–3:00 | Method page, licence line | "Aggregates only, no raw feed redistributed. Built with GRID data, JetBrains tooling, and a lot of arguing with coordinate frames." |
+| 0:00–0:15 | Report view, MIBR (1) on Split: findings, operator watch, defensive shell | "Every coach does the same homework before a match. Pause the VOD, note where the enemy wires B Main, count the Operator buys. Trapwire Atlas answers all three from the official GRID feed, in three clicks." |
+| 0:15–0:35 | Opponent picker (12 teams) → Sentinels → map picker → Split; report rebuilds | "Pick the opponent. Pick the map. Twelve teams from VCT Americas Kickoff, fifty-seven maps, eleven hundred and ninety-three rounds. Every number on this screen comes from those rounds." |
+| 0:35–0:51 | Findings 1–3 for Sentinels on Split, most-used ground table | "Here is the read. Twenty-nine of their thirty-five defensive rounds put stall utility on Top, a median of twenty-nine seconds into the round, mostly on Viper. That is not a tendency. That is a checklist the entry can break." |
+| 0:51–1:15 | Atlas: heatmap → points, side filters, round phase, hot spots | "Each claim opens in the Atlas. Side, utility class, agent, round phase, site. Hot spots rank by rounds, not by raw placements, so one lucky round does not outrank a habit." |
+| 1:15–1:38 | Switch opponent to MIBR → Operator profiler: kill rings, buyers, timing histogram | "Switch opponent, and the same three clicks answer the Operator question. aspas holds it on forty-five percent of MIBR's defensive rounds: sixteen kills, median contact at eighty-five seconds, from A Tower. Every ring on this map is one kill." |
+| 1:38–1:52 | Anti-strat: one card per pattern, sample chips, three steps per card | "Then the answer. One card per pattern, the sample size it came from, and three steps with named ground. A tool that stops at the statistic leaves the coach to do the last mile." |
+| 1:52–2:03 | Method & data page: provenance, placement models, limits, licence; end card with repo + live links | "Aggregates only: the licensed feed itself is never redistributed. One aggregate file, every heatmap computed in the browser. Trapwire Atlas, the three-click scout." |
